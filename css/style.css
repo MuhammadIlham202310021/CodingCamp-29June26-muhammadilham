@@ -286,7 +286,8 @@ a:hover {
 .greeting-name.btn-inline {
   background: none;
   border: none;
-  border-bottom: 2px dashed var(--color-accent);
+  /* border-bottom: 2px dashed var(--color-accent); */
+  border: none;
   padding: 0 2px;
   font: inherit;
   font-weight: 700;
@@ -294,6 +295,10 @@ a:hover {
   cursor: pointer;
   min-height: var(--tap-target);
   vertical-align: middle;
+}
+
+.greeting-name.btn-inline:hover{
+    text-decoration: underline;
 }
 
 .greeting-name.btn-inline:hover,
@@ -310,9 +315,30 @@ a:hover {
   gap: var(--space-sm);
 }
 
+.greeting-edit-form[hidden] {
+  display: none !important;
+}
+
 .edit-actions {
   display: flex;
   gap: var(--space-sm);
+}
+
+.greeting-hint {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: #777;
+}
+
+.edit-icon {
+  margin-left: 6px;
+  font-size: 0.8rem;
+  opacity: .6;
+  transition: .2s;
+}
+
+.greeting-name:hover .edit-icon{
+    opacity:1;
 }
 
 /* ------------------------------------------------------------

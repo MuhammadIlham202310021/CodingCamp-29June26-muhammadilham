@@ -453,10 +453,16 @@ const GreetingModule = {
    * Requirements: 3.1, 3.2
    * @private
    */
-  _renderName() {
+    _renderName() {
     const nameBtn = document.getElementById('greeting-name');
+
     if (!nameBtn) return;
-    nameBtn.textContent = this._userName.trim() || 'Pengguna';
+
+    if (this._userName.trim()) {
+        nameBtn.textContent = this._userName;
+    } else {
+        nameBtn.textContent = '+ Tambahkan nama';
+    }
   },
 
   /**
