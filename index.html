@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo Life Dashboard</title>
+
+  <!--
+    No-flash theme detection — MUST be first in <head>, before any CSS.
+    Reads dashboard_theme from localStorage and applies 'theme-dark' to <html>
+    before the browser paints anything, preventing a flash of wrong theme.
+    Requirements: 8.4, 8.5, 8.6
+  -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('dashboard_theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (stored === 'dark' || (!stored && prefersDark)) {
+          document.documentElement.classList.add('theme-dark');
+        }
+      } catch (e) {
+        // localStorage tidak tersedia — biarkan tema default (light)
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       HEADER — branding + theme toggle
+       ============================================================ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <h1 class="site-title">📋 Todo Life Dashboard</h1>
+
+      <!-- Theme toggle button (Requirements: 8.1) -->
+      <button
+        id="theme-toggle"
+        class="btn-icon theme-toggle"
+        aria-label="Ganti tema"
+        title="Ganti tema terang/gelap"
+      >
+        <!-- Icon updated by ThemeModule.bindToggle() — ☀ for light, 🌙 for dark -->
+        <span id="theme-toggle-icon" aria-hidden="true">☀</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN — dashboard grid
+       ============================================================ -->
+  <main class="dashboard-main">
+
+    <!-- Storage warning banner will be inserted here by StorageUtil if needed -->
+
+    <!-- Greeting Widget -->
+    <section
+      id="greeting-widget"
+      class="widget widget--greeting"
+      aria-label="Greeting dan jam"
+    >
+      <div class="clock-area">
+        <time id="clock-display" class="clock-display" aria-live="polite">--:--:--</time>
+        <p id="date-display" class="date-display">Memuat tanggal…</p>
+      </div>
+      <div class="greeting-area">
+        <p class="greeting-text">
+          <span id="greeting-salutation">Halo</span>,
+          <!-- Name is rendered as a clickable element for inline editing -->
+          <button
+            id="greeting-name"
+            class="greeting-name btn-inline"
+            aria-label="Klik untuk ubah nama"
+            title="Klik untuk ubah nama"
+          >Pengguna</button>!
+        </p>
+
+        <!-- Inline edit form (hidden by default) -->
+        <div id="greeting-edit-form" class="greeting-edit-form" hidden>
+          <input
+            id="greeting-name-input"
+            class="input-text"
+            type="text"
+            maxlength="50"
+            placeholder="Masukkan nama (maks. 50 karakter)"
+            aria-label="Nama pengguna"
+          />
+          <span id="greeting-name-error" class="feedback-error" role="alert" aria-live="assertive"></span>
+          <div class="edit-actions">
+            <button id="greeting-save-btn" class="btn btn-primary" type="button">Simpan</button>
+            <button id="greeting-cancel-btn" class="btn btn-secondary" type="button">Batal</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pomodoro Timer Widget -->
+    <section
+      id="pomodoro-widget"
+      class="widget widget--pomodoro"
+      aria-label="Pomodoro timer"
+    >
+      <h2 class="widget-title">⏱ Pomodoro Timer</h2>
+      <div
+        id="pomodoro-display"
+        class="pomodoro-display"
+        aria-live="polite"
+        aria-atomic="true"
+        role="timer"
+      >25:00</div>
+      <div class="pomodoro-controls">
+        <button id="pomodoro-start" class="btn btn-primary" type="button">Start</button>
+        <button id="pomodoro-stop"  class="btn btn-secondary" type="button" disabled>Stop</button>
+        <button id="pomodoro-reset" class="btn btn-secondary" type="button">Reset</button>
+      </div>
+
+      <!-- Completion notification (hidden by default) -->
+      <div id="pomodoro-notification" class="pomodoro-notification" hidden role="alert" aria-live="assertive">
+        <p>🎉 Sesi fokus selesai! Istirahatlah sejenak.</p>
+        <button id="pomodoro-close-notification" class="btn btn-secondary" type="button">Tutup</button>
+      </div>
+    </section>
+
+    <!-- Todo List Widget -->
+    <section
+      id="todo-widget"
+      class="widget widget--todo"
+      aria-label="Daftar tugas"
+    >
+      <h2 class="widget-title">✅ To-Do List</h2>
+
+      <!-- Add todo form -->
+      <div class="todo-input-area">
+        <input
+          id="todo-input"
+          class="input-text"
+          type="text"
+          placeholder="Tambah tugas baru…"
+          aria-label="Teks tugas baru"
+        />
+        <button id="todo-add-btn" class="btn btn-primary" type="button">Tambah</button>
+      </div>
+      <span id="todo-feedback" class="feedback-error" role="alert" aria-live="assertive"></span>
+
+      <!-- Todo list container -->
+      <ul id="todo-list" class="todo-list" aria-label="Daftar tugas">
+        <!-- Items rendered by TodoModule._render() -->
+      </ul>
+    </section>
+
+    <!-- Quick Links Widget -->
+    <section
+      id="quicklinks-widget"
+      class="widget widget--quicklinks"
+      aria-label="Quick links"
+    >
+      <h2 class="widget-title">🔗 Quick Links</h2>
+
+      <!-- Add link form -->
+      <div class="quicklinks-input-area">
+        <input
+          id="link-name-input"
+          class="input-text"
+          type="text"
+          placeholder="Nama (maks. 100 karakter)"
+          aria-label="Nama tautan"
+          maxlength="100"
+        />
+        <input
+          id="link-url-input"
+          class="input-text"
+          type="url"
+          placeholder="URL (https://…)"
+          aria-label="URL tautan"
+        />
+        <button id="link-add-btn" class="btn btn-primary" type="button">Tambah</button>
+      </div>
+      <span id="link-feedback" class="feedback-error" role="alert" aria-live="assertive"></span>
+
+      <!-- Quick links list container -->
+      <ul id="quicklinks-list" class="quicklinks-list" aria-label="Daftar quick links">
+        <!-- Items rendered by QuickLinksModule._render() -->
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="site-footer">
+    <p>Todo Life Dashboard &copy; 2025</p>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
